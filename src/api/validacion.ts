@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import { ErrorValidacion, type DetalleValidacion } from '../domain/errores';
 import { esquemaId } from './esquemas';
 
@@ -36,7 +36,10 @@ export function leerQuery<T extends z.ZodType>(req: Request, esquema: T): z.outp
 // Contexto que Next pasa a las rutas dinámicas /[id].
 export type ContextoConId = { params: Promise<{ id: string }> };
 
+// Se valida como objeto { id } para que el error diga en qué campo está el fallo: validado
+// suelto, Zod no sabe de dónde viene el valor y el detalle quedaría como "(cuerpo)".
+const esquemaParamsId = z.object({ id: esquemaId });
+
 export async function leerIdRuta(ctx: ContextoConId): Promise<number> {
-  const { id } = await ctx.params;
-  return validar(esquemaId, id);
+  return validar(esquemaParamsId, await ctx.params).id;
 }

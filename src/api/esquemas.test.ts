@@ -8,6 +8,7 @@ import {
   esquemaEditarTarea,
   esquemaId,
   esquemaListadoTareas,
+  ID_MAXIMO,
   esquemaRegistrarAdjunto,
   esquemaSolicitudSubida,
 } from './esquemas';
@@ -125,8 +126,9 @@ describe('esquemaListadoTareas', () => {
 describe('esquemaId', () => {
   it('acepta ids positivos como texto y rechaza el resto', () => {
     expect(validar(esquemaId, '42')).toBe(42);
-    for (const id of ['0', '-1', '1.5', 'abc']) {
-      expect(() => validar(esquemaId, id)).toThrow(ErrorValidacion);
+    expect(validar(esquemaId, String(ID_MAXIMO))).toBe(ID_MAXIMO);
+    for (const id of ['0', '-1', '1.5', 'abc', '', '1e3', '0x1F', ' 7', String(ID_MAXIMO + 1)]) {
+      expect(() => validar(esquemaId, id), id).toThrow(ErrorValidacion);
     }
   });
 });
