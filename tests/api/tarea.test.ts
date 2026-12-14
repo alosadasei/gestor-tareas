@@ -50,9 +50,22 @@ describe.skipIf(!urlBdDePrueba)('/api/tareas/:id', () => {
       });
     });
 
-    it('responde 400 si el id no es un entero positivo', async () => {
-      expect((await obtener('abc')).status).toBe(400);
-      expect((await obtener('0')).status).toBe(400);
+    it('responde 400 señalando el campo id si no es un entero positivo', async () => {
+      for (const idRuta of ['abc', '0', '-1', '1.5', '1e3']) {
+        const respuesta = await obtener(idRuta);
+        expect(respuesta.status, idRuta).toBe(400);
+        expect((await respuesta.json()).error.details, idRuta).toEqual([
+          { campo: 'id', mensaje: 'El id debe ser un número entero positivo' },
+        ]);
+      }
+    });
+
+    it('responde 400, y no 500, si el id no cabe en la base de datos', async () => {
+      const respuesta = await obtener('2147483648');
+      expect(respuesta.status).toBe(400);
+      expect((await respuesta.json()).error.details).toEqual([
+        { campo: 'id', mensaje: 'El id no puede ser mayor que 2147483647' },
+      ]);
     });
   });
 

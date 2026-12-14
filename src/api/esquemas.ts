@@ -11,7 +11,22 @@ z.config(z.locales.es());
 // permitidos). Las reglas de negocio (título no vacío tras recortar, fecha límite no pasada)
 // siguen en el dominio, que es la fuente de verdad aunque la entrada llegue por otra vía.
 
-export const esquemaId = z.coerce.number().int().positive();
+// Mayor valor de una columna Int de PostgreSQL: un id más grande haría fallar la consulta
+// con un error interno en vez de un 400.
+export const ID_MAXIMO = 2_147_483_647;
+
+// Id de un recurso en la URL (/api/tareas/:id). Solo dígitos: convertir con Number()
+// aceptaría también "1e3" (1000), "0x1F" (31) o " 7", que no son ids.
+export const esquemaId = z
+  .string()
+  .regex(/^\d+$/, 'El id debe ser un número entero positivo')
+  .transform(Number)
+  .pipe(
+    z
+      .number()
+      .positive('El id debe ser un número entero positivo')
+      .max(ID_MAXIMO, `El id no puede ser mayor que ${ID_MAXIMO}`),
+  );
 
 // Fecha límite como "AAAA-MM-DD" o fecha-hora ISO con zona ("2026-12-01T18:00:00+01:00").
 const fecha = z
