@@ -7,8 +7,9 @@ import { GET as GET_DOCS } from '../../src/app/api/docs/route';
 import { GET as GET_OPENAPI } from '../../src/app/api/openapi.json/route';
 
 const METODOS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
-// Las rutas de la propia documentación no se documentan a sí mismas.
-const NO_DOCUMENTADAS = ['/api/openapi.json', '/api/docs'];
+// Las rutas de la propia documentación no se documentan a sí mismas, y la ruta comodín
+// solo responde 404 a lo que no existe: no es una operación de la API.
+const NO_DOCUMENTADAS = ['/api/openapi.json', '/api/docs', '/api/[...ruta]'];
 
 // src/app/api/tareas/[id]/estado/route.ts → /api/tareas/{id}/estado
 function rutaOpenApi(fichero: string): string {
