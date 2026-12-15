@@ -46,7 +46,7 @@ En el proyecto de Vercel, *Settings → Build and Deployment → Build Command* 
 
 ## 1. Base de datos (Neon)
 
-1. Crea un proyecto en Neon (región cercana a la de las funciones de Vercel, p. ej. Frankfurt `eu-central-1`).
+1. Crea un proyecto en Neon en Frankfurt (`aws-eu-central-1`), la misma región en la que [vercel.json](../vercel.json) ejecuta las funciones (`fra1`). Cada consulta va y vuelve entre la función y la base de datos: con las funciones en Washington (`iad1`, la región por defecto de Vercel), cada una cruzaba el Atlántico (unos 90 ms) y `/tablero`, que hace varias, tardaba casi un segundo. Si cambias una de las dos regiones, cambia también la otra, y mide con `sh scripts/medir-tablero.sh`.
 2. Copia las dos cadenas de conexión de la rama `main`:
    - **Con pooler** (host con `-pooler`) → `DATABASE_URL`. La usa la app: cada invocación serverless abre conexiones y el pooler evita agotar las de Postgres.
    - **Directa** (sin `-pooler`) → `DIRECT_URL`. La usa `prisma migrate deploy`, que no funciona a través del pooler.

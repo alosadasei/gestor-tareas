@@ -207,6 +207,7 @@ PR con la CI en verde ──► merge a main ──► Vercel: migraciones + bui
 
 - **Vercel** despliega cada merge a `main` en producción y cada rama en una URL de preview.
 - Antes de compilar, [scripts/vercel-build.sh](scripts/vercel-build.sh) aplica las migraciones pendientes. Si una falla, no se publica la versión nueva.
+- Las funciones se ejecutan en **Frankfurt** (`fra1`, en [vercel.json](vercel.json)), junto a la base de datos.
 - **Neon** aloja PostgreSQL y no se pausa. **Backblaze B2** guarda los adjuntos (con la API compatible con S3, así que también valdría Cloudflare R2).
 - Después de cada despliegue, [despliegue.yml](.github/workflows/despliegue.yml) espera a que Vercel termine y comprueba que la app responde: health check, páginas y API ([scripts/comprobar-despliegue.sh](scripts/comprobar-despliegue.sh)).
 - Los secretos solo están en las variables de entorno de cada entorno (desarrollo, preview y producción). Se validan con Zod al arrancar: si falta una obligatoria, el servidor no arranca y el log dice cuál es.
@@ -228,6 +229,7 @@ Guía completa: [docs/despliegue.md](docs/despliegue.md) · Variables por entorn
 | **Tests de integración contra PostgreSQL real** | Los *mocks* del ORM no detectan errores de SQL, de índices ni de N+1. | Simular Prisma en los tests. |
 | **Accesibilidad desde el principio** | `<dialog>` nativo para los modales, *drag & drop* con teclado y anuncios (dnd-kit), y axe en los e2e para que no haya regresiones. | Revisar la accesibilidad al final. |
 | **Neon y Vercel** | Planes gratuitos. Neon no pausa la base de datos (la de Supabase sí, tras una semana sin uso). | Supabase, Railway. |
+| **Funciones y base de datos en la misma región** | Cada consulta es un viaje de ida y vuelta entre la función y Neon. Con las funciones en Washington y la base de datos en Frankfurt, cada una cruzaba el Atlántico, y `/tablero` hace varias. | La región por defecto de Vercel (`iad1`). |
 | **Sin autenticación** | Es opcional en el proyecto; preferí un MVP sólido y bien probado a un opcional a medias. | — |
 
 ## Estructura del repositorio
@@ -247,7 +249,7 @@ prisma/           Schema, migraciones y seed
 public/           Vista rápida en JS vanilla
 tests/            Tests de integración de la API y de los servicios
 e2e/              Tests de Playwright
-scripts/          Build de Vercel, smoke test, CORS del almacenamiento, SQL de EXPLAIN
+scripts/          Build de Vercel, smoke test, medición del tablero, CORS del almacenamiento, SQL de EXPLAIN
 docs/             Despliegue, análisis SQL, uso de IA y prácticas del curso
 ```
 
