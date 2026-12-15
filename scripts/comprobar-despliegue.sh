@@ -40,6 +40,7 @@ comprobar /tablero 200                       # página que lee de la BD
 comprobar '/api/tareas?tamanoPagina=1' 200 '"data"'
 comprobar /api/openapi.json 200 '"openapi"'
 comprobar /api/tareas/999999 404 '"NO_ENCONTRADO"'  # errores con el formato de la API
+comprobar /api/noexiste 404 '"NO_ENCONTRADO"'     # rutas de la API que no existen, también en JSON
 
 if [ "$fallos" -gt 0 ]; then
   echo "$fallos comprobaciones fallidas en $URL"
